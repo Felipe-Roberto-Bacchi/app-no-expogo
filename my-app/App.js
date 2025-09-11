@@ -1,45 +1,77 @@
 import { StatusBar } from "expo-status-bar";
-import { StyleSheet, Text, Animated, Easing, Image } from "react-native";
-import { useRef, useEffect } from "react";
+import { StyleSheet, Text, Animated, Pressable, Easing } from "react-native";
+import { useRef, useState, useEffect } from "react";
 
 export default function App() {
-  const colorAnim = useRef(new Animated.Value(0)).current;
+  const scaleAnim = useRef(new Animated.Value(1)).current; // animação do botão
+  const colorAnim = useRef(new Animated.Value(0)).current; // cores RGB
+  const imgScale = useRef(new Animated.Value(1)).current;  // escala da imagem
+  const [count, setCount] = useState(0);
 
+  // animação RGB do botão
   useEffect(() => {
     Animated.loop(
       Animated.timing(colorAnim, {
         toValue: 1,
-        duration: 8000, // tempo total para percorrer as cores (8s)
-        easing: Easing.linear, // transição constante
+        duration: 4000,
+        easing: Easing.linear,
         useNativeDriver: false,
       })
     ).start();
   }, [colorAnim]);
 
-  // Interpola o valor numérico em um gradiente de cores
   const bgColor = colorAnim.interpolate({
     inputRange: [0, 0.25, 0.5, 0.75, 1],
-    outputRange: ["red", "yellow", "green", "blue", "red"], 
+    outputRange: ["red", "yellow", "green", "blue", "red"],
   });
 
+  const handlePress = () => {
+    // animação do botão
+    Animated.sequence([
+      Animated.timing(scaleAnim, {
+        toValue: 1.2,
+        duration: 150,
+        useNativeDriver: true,
+      }),
+      Animated.timing(scaleAnim, {
+        toValue: 1,
+        duration: 150,
+        useNativeDriver: true,
+      }),
+    ]).start();
+
+    // aumenta a escala da imagem
+    Animated.spring(imgScale, {
+      toValue: 1 + (count + 1) * 0.1,
+      useNativeDriver: true,
+    }).start();
+
+    // incrementa o contador
+    setCount((prev) => prev + 1);
+  };
+
   return (
-    <Animated.View style={[styles.container, { backgroundColor: bgColor }]}>
-      {/* Texto */}
-      <Text style={styles.text}>ola mundo  🎅</Text>
+    <Animated.View style={styles.container}>
+      {/* Botão Login */}
+      <Animated.View style={{ transform: [{ scale: scaleAnim }] }}>
+        <Pressable onPress={handlePress}>
+          <Animated.View style={[styles.button, { backgroundColor: bgColor }]}>
+            <Text style={styles.buttonText}>Login</Text>
+          </Animated.View>
+        </Pressable>
+      </Animated.View>
 
-      {/* Imagem local (certifique-se que está em ./assets/images.png) */}
-      <Image 
-        source={require("C:/Users/notga/OneDrive/Área de Trabalho/falcudade/quarto semetre/Augusto/my-app/assets/download.png")} 
-        style={{ width: 150, height: 150, marginTop: 20 }}
-      />
+      {/* Contador */}
+      <Text style={styles.counter}>Cliques: {count}</Text>
 
-      /*{/* Imagem da internet */}
-
-      
-
-      {/*       <Image
-        source={{ uri: "https://reactnative.dev/img/tiny_logo.png" }}
-        style={{ width: 100, height: 100, marginTop: 20 }} */}
+      {/* Imagem local clicável */}
+      <Pressable onPress={handlePress}>
+        <Animated.Image
+          source={require("C:/Users/notga/OneDrive/Área de Trabalho/falcudade/quarto semetre/Augusto/my-app/assets/download.png")} // <-- imagem local
+          style={[styles.image, { transform: [{ scale: imgScale }] }]}
+          resizeMode="contain"
+        />
+      </Pressable>
 
       <StatusBar style="auto" />
     </Animated.View>
@@ -49,13 +81,30 @@ export default function App() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
+    backgroundColor: "#111",
     alignItems: "center",
     justifyContent: "center",
   },
-  text: {
-    fontSize: 28,
-    fontWeight: "bold",
-    color: "#fff",
+  button: {
+    paddingVertical: 14,
+    paddingHorizontal: 40,
+    borderRadius: 12,
+    elevation: 5,
     marginBottom: 20,
+  },
+  buttonText: {
+    color: "#fff",
+    fontSize: 20,
+    fontWeight: "bold",
+    textAlign: "center",
+  },
+  counter: {
+    marginBottom: 20,
+    fontSize: 24,
+    color: "#fff",
+  },
+  image: {
+    width: 120,
+    height: 120,
   },
 });
